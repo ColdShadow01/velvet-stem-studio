@@ -1,9 +1,7 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+// firebase-config.js
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyA_mqsFDcE_wcygwXvhKtU5m_ONYx4suQE",
   authDomain: "velvet-stem-studio.firebaseapp.com",
@@ -15,10 +13,10 @@ const firebaseConfig = {
 
 export const SHOP_CONFIG = {
   shopName: "Velvet Stem Studio",
-  sellerWhatsApp: "60198281317", // Replace with your mom's real number
-  adminPin: "76126112",              // Change to your mom's preferred PIN
+  sellerWhatsApp: "60198281317", // Mom's WhatsApp (no + or dashes)
+  adminPin: "76126112", // Admin PIN for accessing admin features
   deliveryFee: 12
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app);
