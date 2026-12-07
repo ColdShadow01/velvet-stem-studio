@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Velvet Stem Studio — Handmade Everlasting Flowers</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            forest: '#2D4A3E',
+            gold: '#C59B43',
+            ink: '#1F2421'
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-cream text-ink font-sans antialiased">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div>
+        <h1 class="font-serif text-xl sm:text-2xl font-bold text-forest">Velvet Stem Studio</h1>
+        <p class="text-xs text-stone-500">Handmade Pipe Cleaner Blooms That Last Forever</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="admin.html" class="text-xs font-medium text-stone-500 hover:text-forest hidden sm:inline">Seller Dashboard</a>
+        <button id="openCartBtn" class="relative bg-forest text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-forest/90 transition flex items-center gap-2">
+          <span>Reservation Bag</span>
+          <span id="cartBadge" class="bg-gold text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 py-10 sm:py-14 text-center">
+    <span class="inline-block bg-forest/10 text-forest text-xs font-semibold px-3 py-1 rounded-full mb-3">Handcrafted to Order • Zero Maintenance</span>
+    <h2 class="font-serif text-3xl sm:text-5xl font-bold text-ink max-w-2xl mx-auto leading-tight">
+      Everlasting Floral Gifts, Twisted by Hand.
+    </h2>
+    <p class="text-stone-600 mt-3 max-w-xl mx-auto text-sm sm:text-base">
+      Reserve handmade fuzzy wire bouquets and vase arrangements for graduations, birthdays, and home décor. Minimum 2-day lead time.
+    </p>
+  </section>
+
+  <!-- Category Filters -->
+  <section class="max-w-6xl mx-auto px-4 pb-6">
+    <div id="categoryFilters" class="flex flex-wrap justify-center gap-2">
+      <button data-cat="All" class="cat-btn bg-forest text-white px-4 py-1.5 rounded-full text-sm font-medium">All</button>
+      <button data-cat="Graduation Bouquets" class="cat-btn bg-white border border-stone-300 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium hover:border-forest">Graduation Bouquets</button>
+      <button data-cat="Ceramic Vase Arrangements" class="cat-btn bg-white border border-stone-300 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium hover:border-forest">Ceramic Vase Arrangements</button>
+      <button data-cat="Glass Vase Arrangements" class="cat-btn bg-white border border-stone-300 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium hover:border-forest">Glass Vase Arrangements</button>
+    </div>
+  </section>
+
+  <!-- Product Grid -->
+  <main class="max-w-6xl mx-auto px-4 pb-20">
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200 bg-white py-8 text-center text-sm text-stone-500">
+    <p class="font-serif text-forest font-semibold text-base">Velvet Stem Studio</p>
+    <p class="mt-1">Handmade with care • Self-Pickup & Local Delivery Available</p>
+    <div class="mt-3 flex justify-center gap-4 text-xs">
+      <a href="admin.html" class="underline hover:text-forest">Seller Order Dashboard</a>
+    </div>
+  </footer>
+
+  <!-- Customize Product Modal -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h3 id="modalTitle" class="font-serif text-xl font-bold text-ink"></h3>
+          <p id="modalBasePrice" class="text-forest font-semibold text-sm"></p>
+        </div>
+        <button id="closeItemModal" class="text-stone-400 hover:text-ink text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Quantity -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 uppercase mb-1">Quantity</label>
+          <div class="flex items-center gap-3">
+            <button id="qtyMinus" class="w-9 h-9 rounded-lg border border-stone-300 font-bold">-</button>
+            <span id="modalQty" class="font-semibold w-6 text-center">1</span>
+            <button id="qtyPlus" class="w-9 h-9 rounded-lg border border-stone-300 font-bold">+</button>
+          </div>
+        </div>
+
+        <!-- Add-ons -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 uppercase mb-2">Optional Add-ons</label>
+          <div class="space-y-2 text-sm">
+            <label class="flex items-center justify-between p-2.5 border rounded-lg cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" id="addonCard" class="accent-forest"> Gift Card Message</span>
+              <span class="text-stone-500">Free</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 border rounded-lg cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" id="addonLights" class="accent-forest"> Warm Fairy Lights</span>
+              <span class="font-medium text-forest">+RM 8</span>
+            </label>
+            <label class="flex items-center justify-between p-2.5 border rounded-lg cursor-pointer">
+              <span class="flex items-center gap-2"><input type="checkbox" id="addonColor" class="accent-forest"> Custom Color Swap</span>
+              <span class="font-medium text-forest">+RM 10</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Note -->
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 uppercase mb-1">Gift Note / Ribbon Preference</label>
+          <textarea id="modalNote" rows="2" placeholder="e.g. 'Happy Graduation Aina!' or request red ribbon" class="w-full border border-stone-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-forest"></textarea>
+        </div>
+
+        <button id="addToCartConfirm" class="w-full bg-forest text-white py-3 rounded-xl font-semibold hover:bg-forest/90 transition">
+          Add to Reservation — RM <span id="modalSubtotal">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden bg-black/50 flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-5 border-b flex justify-between items-center">
+        <h3 class="font-serif text-xl font-bold text-forest">Your Reservation</h3>
+        <button id="closeCartBtn" class="text-stone-400 hover:text-ink text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div id="cartItems" class="space-y-3"></div>
+
+        <!-- Customer Form -->
+        <form id="checkoutForm" class="space-y-3.5 pt-3 border-t hidden">
+          <h4 class="font-semibold text-sm text-forest uppercase tracking-wide">Reservation Details</h4>
+          
+          <input type="text" id="custName" required placeholder="Your Full Name *" class="w-full border rounded-lg p-2.5 text-sm" />
+          <input type="tel" id="custPhone" required placeholder="WhatsApp Number (e.g. 0123456789) *" class="w-full border rounded-lg p-2.5 text-sm" />
+
+          <!-- Fulfillment -->
+          <div class="grid grid-cols-2 gap-2">
+            <label class="border rounded-lg p-2.5 text-sm flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="fulfillment" value="Self-Pickup" checked class="accent-forest"> Self-Pickup (RM 0)
+            </label>
+            <label class="border rounded-lg p-2.5 text-sm flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="fulfillment" value="Local Delivery" class="accent-forest"> Delivery (+RM 12)
+            </label>
+          </div>
+
+          <textarea id="custAddress" rows="2" placeholder="Delivery Address *" class="w-full border rounded-lg p-2.5 text-sm hidden"></textarea>
+
+          <!-- Date Picker (Min 2 days) -->
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Pickup / Delivery Date (Min. 2 days lead time) *</label>
+            <input type="date" id="eventDate" required class="w-full border rounded-lg p-2.5 text-sm" />
+          </div>
+
+          <!-- Payment Option -->
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Payment Option</label>
+            <div class="grid grid-cols-2 gap-2 text-sm">
+              <label class="border rounded-lg p-2 flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="payType" value="50% Deposit" checked class="accent-forest"> 50% Deposit
+              </label>
+              <label class="border rounded-lg p-2 flex items-center gap-2 cursor-pointer">
+                <input type="radio" name="payType" value="100% Full Payment" class="accent-forest"> Full Payment
+              </label>
+            </div>
+          </div>
+
+          <!-- Totals -->
+          <div class="bg-cream p-3.5 rounded-xl text-sm space-y-1">
+            <div class="flex justify-between"><span>Items Subtotal</span><span id="sumSubtotal">RM 0</span></div>
+            <div class="flex justify-between"><span>Delivery Fee</span><span id="sumDelivery">RM 0</span></div>
+            <div class="flex justify-between font-bold text-base pt-1 border-t"><span>Total Order</span><span id="sumTotal">RM 0</span></div>
+            <div class="flex justify-between text-forest font-semibold"><span>Amount to Pay Now</span><span id="sumPayNow">RM 0</span></div>
+          </div>
+
+          <button type="submit" id="submitOrderBtn" class="w-full bg-forest text-white py-3 rounded-xl font-semibold hover:bg-forest/90 transition">
+            Confirm Reservation
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation & DuitNow Modal -->
+  <div id="successModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="w-12 h-12 bg-green-100 text-green-700 rounded-full flex items-center justify-center mx-auto text-2xl font-bold mb-3">✓</div>
+      <h3 class="font-serif text-2xl font-bold text-forest">Reservation Saved!</h3>
+      <p class="text-sm text-stone-600 mt-1">Booking Ref: <strong id="confRef" class="text-ink"></strong></p>
+
+      <div class="my-4 p-4 bg-cream rounded-xl border border-stone-200">
+        <p class="text-xs font-semibold uppercase text-stone-500 mb-2">Step 1: Pay via DuitNow QR</p>
+        <p class="text-lg font-bold text-forest mb-2">Amount Due Now: <span id="confAmount"></span></p>
+        <img src="images/duitnow-qr.jpg" alt="DuitNow QR" class="w-44 h-44 object-contain mx-auto rounded-lg border bg-white p-1"
+             onerror="this.outerHTML='<div class=\'w-44 h-44 mx-auto rounded-lg border-2 border-dashed border-stone-300 bg-white flex items-center justify-center text-xs text-stone-400 p-3\'>Place images/duitnow-qr.jpg here</div>'" />
+      </div>
+
+      <p class="text-xs text-stone-600 mb-3">Step 2: Send your booking summary & DuitNow receipt directly to our WhatsApp to lock in your slot.</p>
+      
+      <a id="waConfirmLink" href="#" target="_blank" class="block w-full bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition mb-2">
+        Send Receipt on WhatsApp
+      </a>
+      <button id="closeSuccessBtn" class="w-full py-2.5 text-sm text-stone-500 hover:text-ink">Done</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { db, SHOP_CONFIG } from "./firebase-config.js";
+
+    const PRODUCTS = [
+      { id: 1, name: "Golden Grad Bear Bouquet", price: 65, category: "Graduation Bouquets", img: "images/1.jpg", desc: "Yellow lilies, pearl-studded stalks, and a graduation teddy bear wrapped in red paper." },
+      { id: 2, name: "Velvet Maroon Lily Vase", price: 55, category: "Ceramic Vase Arrangements", img: "images/2.jpg", desc: "Deep burgundy white-trimmed lilies and matching daisies in a white ceramic vase." },
+      { id: 3, name: "Royal Calla Lily Centerpiece", price: 85, category: "Ceramic Vase Arrangements", img: "images/3.jpg", desc: "Lush multicolored calla lilies with curling green buds in a ribbed ceramic pot." },
+      { id: 4, name: "Sapphire Pearl & Pastel Jar", price: 35, category: "Glass Vase Arrangements", img: "images/4.jpg", desc: "Compact clear glass jar with royal blue pearl blossoms and pastel accents." },
+      { id: 5, name: "Azure & Violet Orchid Vase", price: 45, category: "Glass Vase Arrangements", img: "images/5.jpg", desc: "Tall textured glass vase with cyan-striped lilies and deep purple blossoms." },
+      { id: 6, name: "Blush Pink & Mocha Daisy Vase", price: 65, category: "Ceramic Vase Arrangements", img: "images/6.jpg", desc: "Pastel pink lilies paired with chocolate-brown daisies in a white ceramic vase." },
+      { id: 7, name: "Sunshine Starburst Glass Vase", price: 40, category: "Glass Vase Arrangements", img: "images/7.jpg", desc: "Bright yellow star flowers with spiraling orange stems in a clear round vase." },
+      { id: 8, name: "Lavender Lily & Daisy Vase", price: 60, category: "Ceramic Vase Arrangements", img: "images/8.jpg", desc: "Pink-lavender lilies, white daisies, and a purple tulip bud in a slate-grey vase." },
+      { id: 9, name: "Artisan Rose & Olive Lily Vase", price: 75, category: "Ceramic Vase Arrangements", img: "images/9.jpg", desc: "Multi-layered colorful roses framed by olive-gold lilies in a tall cream vase." },
+      { id: 10, name: "Midnight Indigo & Pink Blossom Vase", price: 65, category: "Ceramic Vase Arrangements", img: "images/10.jpg", desc: "Royal purple lilies and tulip buds with pink and white blossom clusters." }
+    ];
+
+    let cart = [];
+    let selectedProduct = null;
+    let modalQty = 1;
+
+    // Set minimum date = today + 2 days
+    const minDate = new Date();
+    minDate.setDate(minDate.getDate() + 2);
+    document.getElementById("eventDate").min = minDate.toISOString().split("T")[0];
+
+    // Render Products
+    function renderProducts(filter = "All") {
+      const grid = document.getElementById("productGrid");
+      const list = filter === "All" ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+      grid.innerHTML = list.map(p => `
+        <div class="bg-white rounded-2xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md transition flex flex-col">
+          <div class="aspect-[4/3] bg-stone-100 overflow-hidden">
+            <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover"
+                 onerror="this.src='https://placehold.co/600x450/FAF7F2/2D4A3E?text=Add+${p.img}'" />
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <span class="text-[11px] font-semibold uppercase tracking-wide text-gold">${p.category}</span>
+            <h3 class="font-serif text-lg font-bold text-ink mt-0.5">${p.name}</h3>
+            <p class="text-xs text-stone-600 mt-1 flex-1">${p.desc}</p>
+            <div class="mt-4 pt-3 border-t flex items-center justify-between">
+              <span class="font-bold text-lg text-forest">RM ${p.price}</span>
+              <button data-id="${p.id}" class="reserve-btn bg-forest text-white text-xs font-semibold px-4 py-2 rounded-full hover:bg-forest/90 transition">
+                Reserve Now
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".reserve-btn").forEach(btn => {
+        btn.addEventListener("click", () => openItemModal(Number(btn.dataset.id)));
+      });
+    }
+
+    // Category buttons
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach(b => {
+          b.className = "cat-btn bg-white border border-stone-300 text-stone-700 px-4 py-1.5 rounded-full text-sm font-medium hover:border-forest";
+        });
+        btn.className = "cat-btn bg-forest text-white px-4 py-1.5 rounded-full text-sm font-medium";
+        renderProducts(btn.dataset.cat);
+      });
+    });
+
+    // Item Modal Logic
+    function updateModalSubtotal() {
+      if (!selectedProduct) return;
+      let unit = selectedProduct.price;
+      if (document.getElementById("addonLights").checked) unit += 8;
+      if (document.getElementById("addonColor").checked) unit += 10;
+      document.getElementById("modalSubtotal").textContent = unit * modalQty;
+    }
+
+    function openItemModal(id) {
+      selectedProduct = PRODUCTS.find(p => p.id === id);
+      modalQty = 1;
+      document.getElementById("modalTitle").textContent = selectedProduct.name;
+      document.getElementById("modalBasePrice").textContent = `Base price: RM ${selectedProduct.price}`;
+      document.getElementById("modalQty").textContent = "1";
+      document.getElementById("addonCard").checked = false;
+      document.getElementById("addonLights").checked = false;
+      document.getElementById("addonColor").checked = false;
+      document.getElementById("modalNote").value = "";
+      updateModalSubtotal();
+      document.getElementById("itemModal").classList.remove("hidden");
+    }
+
+    document.getElementById("qtyMinus").onclick = () => { if (modalQty > 1) { modalQty--; document.getElementById("modalQty").textContent = modalQty; updateModalSubtotal(); } };
+    document.getElementById("qtyPlus").onclick = () => { modalQty++; document.getElementById("modalQty").textContent = modalQty; updateModalSubtotal(); };
+    ["addonCard", "addonLights", "addonColor"].forEach(id => document.getElementById(id).onchange = updateModalSubtotal);
+    document.getElementById("closeItemModal").onclick = () => document.getElementById("itemModal").classList.add("hidden");
+
+    document.getElementById("addToCartConfirm").onclick = () => {
+      const addons = [];
+      let addonPrice = 0;
+      if (document.getElementById("addonCard").checked) addons.push("Gift Card (Free)");
+      if (document.getElementById("addonLights").checked) { addons.push("Fairy Lights (+RM8)"); addonPrice += 8; }
+      if (document.getElementById("addonColor").checked) { addons.push("Color Swap (+RM10)"); addonPrice += 10; }
+
+      cart.push({
+        name: selectedProduct.name,
+        qty: modalQty,
+        unitPrice: selectedProduct.price + addonPrice,
+        addons,
+        note: document.getElementById("modalNote").value.trim()
+      });
+
+      document.getElementById("itemModal").classList.add("hidden");
+      renderCart();
+      document.getElementById("cartDrawer").classList.remove("hidden");
+    };
+
+    // Cart Drawer Logic
+    function calcTotals() {
+      const subtotal = cart.reduce((sum, item) => sum + (item.unitPrice * item.qty), 0);
+      const isDelivery = document.querySelector('input[name="fulfillment"]:checked')?.value === "Local Delivery";
+      const deliveryFee = isDelivery ? SHOP_CONFIG.deliveryFee : 0;
+      const total = subtotal + deliveryFee;
+      const isDeposit = document.querySelector('input[name="payType"]:checked')?.value === "50% Deposit";
+      const payNow = isDeposit ? Math.ceil(total * 0.5) : total;
+      return { subtotal, deliveryFee, total, payNow, isDelivery };
+    }
+
+    function renderCart() {
+      document.getElementById("cartBadge").textContent = cart.reduce((s, i) => s + i.qty, 0);
+      const container = document.getElementById("cartItems");
+      const form = document.getElementById("checkoutForm");
+
+      if (cart.length === 0) {
+        container.innerHTML = `<p class="text-sm text-stone-500 text-center py-8">Your reservation bag is empty.</p>`;
+        form.classList.add("hidden");
+        return;
+      }
+
+      form.classList.remove("hidden");
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="p-3 bg-cream rounded-xl flex justify-between items-start text-sm">
+          <div>
+            <p class="font-semibold text-ink">${item.qty}x ${item.name}</p>
+            ${item.addons.length ? `<p class="text-xs text-stone-500">${item.addons.join(", ")}</p>` : ""}
+            ${item.note ? `<p class="text-xs text-forest italic mt-0.5">"${item.note}"</p>` : ""}
+          </div>
+          <div class="text-right">
+            <p class="font-semibold">RM ${item.unitPrice * item.qty}</p>
+            <button data-idx="${idx}" class="remove-item text-xs text-red-500 hover:underline mt-1">Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".remove-item").forEach(btn => {
+        btn.onclick = () => { cart.splice(Number(btn.dataset.idx), 1); renderCart(); };
+      });
+
+      const { subtotal, deliveryFee, total, payNow, isDelivery } = calcTotals();
+      document.getElementById("custAddress").classList.toggle("hidden", !isDelivery);
+      document.getElementById("custAddress").required = isDelivery;
+      document.getElementById("sumSubtotal").textContent = `RM ${subtotal}`;
+      document.getElementById("sumDelivery").textContent = `RM ${deliveryFee}`;
+      document.getElementById("sumTotal").textContent = `RM ${total}`;
+      document.getElementById("sumPayNow").textContent = `RM ${payNow}`;
+    }
+
+    document.querySelectorAll('input[name="fulfillment"], input[name="payType"]').forEach(el => el.onchange = renderCart);
+    document.getElementById("openCartBtn").onclick = () => { renderCart(); document.getElementById("cartDrawer").classList.remove("hidden"); };
+    document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartDrawer").classList.add("hidden");
+
+    // Submit Reservation to Firestore
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving Reservation...";
+
+      const { subtotal, deliveryFee, total, payNow } = calcTotals();
+      const bookingRef = "VS-" + Math.floor(1000 + Math.random() * 9000);
+      const fulfillment = document.querySelector('input[name="fulfillment"]:checked').value;
+      const payType = document.querySelector('input[name="payType"]:checked').value;
+
+      const orderData = {
+        bookingRef,
+        customerName: document.getElementById("custName").value.trim(),
+        customerPhone: document.getElementById("custPhone").value.trim(),
+        fulfillment,
+        address: document.getElementById("custAddress").value.trim(),
+        eventDate: document.getElementById("eventDate").value,
+        payType,
+        items: cart,
+        subtotal,
+        deliveryFee,
+        total,
+        amountDueNow: payNow,
+        status: "Pending",
+        createdAt: serverTimestamp()
+      };
+
+      try {
+        await addDoc(collection(db, "reservations"), orderData);
+
+        // Build pre-filled WhatsApp message
+        const itemLines = cart.map(i => `- ${i.qty}x ${i.name} (RM ${i.unitPrice * i.qty})${i.note ? ` [Note: ${i.note}]` : ""}`).join("\n");
+        const waMsg = `Hi ${SHOP_CONFIG.shopName}! I just made a reservation:\n\n*Ref:* ${bookingRef}\n*Name:* ${orderData.customerName}\n*Date Needed:* ${orderData.eventDate}\n*Method:* ${fulfillment}${orderData.address ? ` (${orderData.address})` : ""}\n\n*Items:*\n${itemLines}\n\n*Total:* RM ${total}\n*Paying Now (${payType}):* RM ${payNow}\n\nI will attach my DuitNow receipt here!`;
+
+        document.getElementById("confRef").textContent = bookingRef;
+        document.getElementById("confAmount").textContent = `RM ${payNow} (${payType})`;
+        document.getElementById("waConfirmLink").href = `https://wa.me/${SHOP_CONFIG.sellerWhatsApp}?text=${encodeURIComponent(waMsg)}`;
+
+        cart = [];
+        document.getElementById("checkoutForm").reset();
+        renderCart();
+        document.getElementById("cartDrawer").classList.add("hidden");
+        document.getElementById("successModal").classList.remove("hidden");
+      } catch (err) {
+        alert("Could not save order. Check your firebase-config.js and Firestore rules.\n\n" + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirm Reservation";
+      }
+    });
+
+    document.getElementById("closeSuccessBtn").onclick = () => document.getElementById("successModal").classList.add("hidden");
+    renderProducts();
+  </script>
+</body>
+</html>

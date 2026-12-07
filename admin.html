@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seller Dashboard — Velvet Stem Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans min-h-screen">
+
+  <!-- PIN Gate -->
+  <div id="pinGate" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-6 rounded-2xl shadow-md max-w-xs w-full text-center">
+      <h1 class="text-xl font-bold text-emerald-900">Mom's Order Dashboard</h1>
+      <p class="text-xs text-stone-500 mt-1 mb-4">Enter Seller PIN to view live reservations</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN" class="w-full border rounded-xl p-3 text-center text-lg tracking-widest mb-3" />
+      <button id="unlockBtn" class="w-full bg-emerald-900 text-white py-2.5 rounded-xl font-semibold">Unlock</button>
+      <p id="pinError" class="text-xs text-red-500 mt-2 hidden">Incorrect PIN. Try again.</p>
+      <a href="index.html" class="block mt-4 text-xs text-stone-400 underline">← Back to Storefront</a>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="dashboard" class="hidden max-w-4xl mx-auto p-4 pb-16">
+    <header class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-900">Incoming Flower Orders</h1>
+        <p class="text-xs text-stone-500">Live synced with Firestore</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="index.html" class="bg-white border px-3 py-1.5 rounded-lg text-xs font-medium">View Store</a>
+        <button id="logoutBtn" class="bg-stone-200 px-3 py-1.5 rounded-lg text-xs font-medium">Lock</button>
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="bg-white p-3.5 rounded-xl shadow-sm"><p class="text-xs text-stone-500">Pending</p><p id="statPending" class="text-2xl font-bold text-amber-600">0</p></div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm"><p class="text-xs text-stone-500">In Progress</p><p id="statProgress" class="text-2xl font-bold text-blue-600">0</p></div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm"><p class="text-xs text-stone-500">Ready</p><p id="statReady" class="text-2xl font-bold text-emerald-600">0</p></div>
+      <div class="bg-white p-3.5 rounded-xl shadow-sm"><p class="text-xs text-stone-500">Total Sales</p><p id="statSales" class="text-2xl font-bold text-stone-800">RM 0</p></div>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="flex gap-2 overflow-x-auto pb-2 mb-4" id="filterBar">
+      <button data-status="All" class="f-btn bg-emerald-900 text-white px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">All</button>
+      <button data-status="Pending" class="f-btn bg-white border px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">Pending</button>
+      <button data-status="Paid" class="f-btn bg-white border px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">Paid</button>
+      <button data-status="In Progress" class="f-btn bg-white border px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">In Progress</button>
+      <button data-status="Ready" class="f-btn bg-white border px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">Ready</button>
+      <button data-status="Completed" class="f-btn bg-white border px-3 py-1.5 rounded-full text-xs font-semibold shrink-0">Completed</button>
+    </div>
+
+    <!-- Orders List -->
+    <div id="ordersList" class="space-y-4">
+      <p class="text-center text-sm text-stone-500 py-10">Loading reservations...</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { db, SHOP_CONFIG } from "./firebase-config.js";
+
+    const STATUSES = ["Pending", "Paid", "In Progress", "Ready", "Completed"];
+    const BADGE_COLORS = {
+      "Pending": "bg-amber-100 text-amber-800",
+      "Paid": "bg-purple-100 text-purple-800",
+      "In Progress": "bg-blue-100 text-blue-800",
+      "Ready": "bg-emerald-100 text-emerald-800",
+      "Completed": "bg-stone-200 text-stone-600"
+    };
+
+    let allOrders = [];
+    let currentFilter = "All";
+
+    function esc(str = "") {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function formatWaPhone(raw = "") {
+      let clean = raw.replace(/\D/g, "");
+      if (clean.startsWith("0")) clean = "6" + clean;
+      return clean;
+    }
+
+    function unlock() {
+      document.getElementById("pinGate").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      startListening();
+    }
+
+    if (sessionStorage.getItem("velvet_admin_ok") === "1") unlock();
+
+    document.getElementById("unlockBtn").onclick = () => {
+      if (document.getElementById("pinInput").value === SHOP_CONFIG.adminPin) {
+        sessionStorage.setItem("velvet_admin_ok", "1");
+        unlock();
+      } else {
+        document.getElementById("pinError").classList.remove("hidden");
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => {
+      sessionStorage.removeItem("velvet_admin_ok");
+      location.reload();
+    };
+
+    document.querySelectorAll(".f-btn").forEach(btn => {
+      btn.onclick = () => {
+        currentFilter = btn.dataset.status;
+        document.querySelectorAll(".f-btn").forEach(b => b.className = "f-btn bg-white border px-3 py-1.5 rounded-full text-xs font-semibold shrink-0");
+        btn.className = "f-btn bg-emerald-900 text-white px-3 py-1.5 rounded-full text-xs font-semibold shrink-0";
+        renderOrders();
+      };
+    });
+
+    function startListening() {
+      const q = query(collection(db, "reservations"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateStats();
+        renderOrders();
+      });
+    }
+
+    function updateStats() {
+      document.getElementById("statPending").textContent = allOrders.filter(o => o.status === "Pending").length;
+      document.getElementById("statProgress").textContent = allOrders.filter(o => o.status === "In Progress" || o.status === "Paid").length;
+      document.getElementById("statReady").textContent = allOrders.filter(o => o.status === "Ready").length;
+      const sales = allOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+      document.getElementById("statSales").textContent = `RM ${sales}`;
+    }
+
+    function renderOrders() {
+      const container = document.getElementById("ordersList");
+      const list = currentFilter === "All" ? allOrders : allOrders.filter(o => o.status === currentFilter);
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-center text-sm text-stone-500 py-10">No orders in this category yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(o => `
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+          <div class="flex flex-wrap justify-between items-start gap-2 pb-3 border-b">
+            <div>
+              <span class="font-bold text-emerald-900">${esc(o.bookingRef)}</span>
+              <span class="ml-2 text-xs px-2.5 py-0.5 rounded-full font-semibold ${BADGE_COLORS[o.status] || 'bg-stone-100'}">${esc(o.status)}</span>
+              <p class="text-sm font-semibold mt-1">${esc(o.customerName)} • <span class="text-stone-500 font-normal">${esc(o.customerPhone)}</span></p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-stone-500">Needed By</p>
+              <p class="font-bold text-red-600 text-sm">${esc(o.eventDate)}</p>
+            </div>
+          </div>
+
+          <div class="py-3 text-sm space-y-1.5">
+            ${(o.items || []).map(i => `
+              <div>
+                <span class="font-semibold">${i.qty}x ${esc(i.name)}</span>
+                ${i.addons?.length ? `<span class="text-xs text-stone-500"> (${esc(i.addons.join(", "))})</span>` : ""}
+                ${i.note ? `<p class="text-xs text-emerald-800 bg-emerald-50 px-2 py-1 rounded mt-0.5">Note: "${esc(i.note)}"</p>` : ""}
+              </div>
+            `).join("")}
+            <p class="text-xs text-stone-600 pt-1">
+              <strong>${esc(o.fulfillment)}</strong>${o.address ? `: ${esc(o.address)}` : ""} • Total: <strong>RM ${o.total}</strong> (${esc(o.payType)}: RM ${o.amountDueNow})
+            </p>
+          </div>
+
+          <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2">
+            <select data-id="${o.id}" class="status-select border rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-stone-50">
+              ${STATUSES.map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>Status: ${s}</option>`).join("")}
+            </select>
+
+            <div class="flex gap-2">
+              <a href="https://wa.me/${formatWaPhone(o.customerPhone)}?text=${encodeURIComponent(`Hi ${o.customerName}, update on your flower reservation (${o.bookingRef}): Your order status is now *${o.status}*!`)}"
+                 target="_blank" class="bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">WhatsApp Customer</a>
+              <button data-id="${o.id}" class="del-btn text-xs text-red-500 px-2 py-1.5 hover:bg-red-50 rounded-lg">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".status-select").forEach(sel => {
+        sel.onchange = async () => {
+          await updateDoc(doc(db, "reservations", sel.dataset.id), { status: sel.value });
+        };
+      });
+
+      document.querySelectorAll(".del-btn").forEach(btn => {
+        btn.onclick = async () => {
+          if (confirm("Delete this reservation?")) {
+            await deleteDoc(doc(db, "reservations", btn.dataset.id));
+          }
+        };
+      });
+    }
+  </script>
+</body>
+</html>
