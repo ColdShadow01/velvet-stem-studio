@@ -1,24 +1,24 @@
-// firebase-config.js
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
-// 1. REPLACE WITH YOUR FIREBASE CONFIG
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyA_mqsFDcE_wcygwXvhKtU5m_ONYx4suQE",
+  authDomain: "velvet-stem-studio.firebaseapp.com",
+  projectId: "velvet-stem-studio",
+  storageBucket: "velvet-stem-studio.firebasestorage.app",
+  messagingSenderId: "119331715076",
+  appId: "1:119331715076:web:da41412ada6f50566d9d51"
 };
 
-// 2. SHOP SETTINGS (EDIT THESE FOR YOUR MOM)
 export const SHOP_CONFIG = {
   shopName: "Velvet Stem Studio",
-  sellerWhatsApp: "60198281317", // Replace with your mom's WhatsApp number
-  adminPin: "1234",              // Simple PIN for admin.html
-  deliveryFee: 12                // Flat local delivery fee in RM
+  sellerWhatsApp: "60198281317", // Replace with your mom's real number
+  adminPin: "76126112",              // Change to your mom's preferred PIN
+  deliveryFee: 12
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
