@@ -8,5 +8,4 @@ Built for **ILMUcode: Jom Bina Hackathon** to help my mom manage handmade pipe c
 - **Seller Order Dashboard (`admin.html`):** Mobile-friendly, PIN-protected live order board synced with Firebase Firestore (`Pending` → `Paid` → `In Progress` → `Ready` → `Completed`) with one-tap WhatsApp customer updates.
 
 ## Live Demo
-- Storefront: `https://<your-github-username>.github.io/velvet-stem-studio/`
-- Seller Dashboard: `https://<your-github-username>.github.io/velvet-stem-studio/admin.html`
+- Storefront: `https://coldshadow01.github.io/velvet-stem-studio/`
